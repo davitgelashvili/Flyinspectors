@@ -39,7 +39,6 @@ const BurgerMenu = ({IsOpen, setIsOpen, menuPages}) => {
       dropdown: [
         { link: "/your-rights/overbooked-flight", title: t("menu.overBookedflight") },
         { link: "/your-rights/missed-connection", title: t("menu.missedconnection") },
-        { link: "/your-rights/lost-luggage", title: t("menu.lostluggage") },
         ...(menuPages?.rights || []),
       ],
     },
