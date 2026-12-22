@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Loading from '../../Loading/Loading'
-import adminFetch from '../../../api/adminFetch'
+import adminFetch, { ADMIN_API } from '../../../api/adminFetch'
 import pagesStyles from '../Pages/Pages.module.scss'
 import styles from './Redirects.module.scss'
 
@@ -21,7 +21,7 @@ export default function Redirects() {
 
     useEffect(() => {
         setLoad(true)
-        adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/redirects/all`)
+        adminFetch(`${ADMIN_API}/redirects/all`)
             .then(async (res) => {
                 if (!res.ok) throw new Error(await res.text())
                 setList(await res.json())
@@ -43,7 +43,7 @@ export default function Redirects() {
         setDone('')
         setLoad(true)
         try {
-            const res = await adminFetch(`${process.env.NEXT_PUBLIC_API_URL}${url}`, {
+            const res = await adminFetch(`${ADMIN_API}${url}`, {
                 method,
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body),

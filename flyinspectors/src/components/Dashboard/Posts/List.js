@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Loading from '../../Loading/Loading'
-import adminFetch from '../../../api/adminFetch'
+import adminFetch, { ADMIN_API } from '../../../api/adminFetch'
 import revalidateSite from '../../../api/revalidateSite'
 import { cloudinaryImage } from '@/utils/cloudinary'
 import { postPath } from '@/utils/post'
@@ -24,7 +24,7 @@ export default function PostsList() {
     useEffect(() => {
         setLoad(true)
         setError('')
-        adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/posts?all=true`)
+        adminFetch(`${ADMIN_API}/posts?all=true`)
             .then(async (res) => {
                 if (!res.ok) throw new Error(await res.text())
                 const body = await res.json()
@@ -39,7 +39,7 @@ export default function PostsList() {
 
         setLoad(true)
         try {
-            const res = await adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/posts/delete`, {
+            const res = await adminFetch(`${ADMIN_API}/posts/delete`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ _id }),

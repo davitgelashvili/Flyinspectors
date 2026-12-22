@@ -37,4 +37,11 @@ const nextConfig = {
 module.exports = (phase) => ({
   ...nextConfig,
   distDir: phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev' : '.next',
+  // ადმინი API-ს იმავე დომენზე მიმართავს (/api, იხ. src/api/adminFetch.js). სერვერზე /api-ს
+  // Express იჭერს Next-მდე; `next dev`-ისას კი ბექი სხვა პორტზეა, ამიტომ აქ გადავამისამართებთ.
+  ...(phase === PHASE_DEVELOPMENT_SERVER && process.env.NEXT_PUBLIC_API_URL && {
+    async rewrites() {
+      return [{ source: '/api/:path*', destination: `${process.env.NEXT_PUBLIC_API_URL}/:path*` }]
+    },
+  }),
 })

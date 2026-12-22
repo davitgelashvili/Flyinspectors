@@ -5,7 +5,7 @@ import Link from 'next/link'
 import CustomEditor from '../../CustomEditor/CustomEditor'
 import TextInput from '../../UI/TextInput'
 import Loading from '../../Loading/Loading'
-import adminFetch from '../../../api/adminFetch'
+import adminFetch, { ADMIN_API } from '../../../api/adminFetch'
 
 export default function CompanyAdd() {
   const [load, setLoad] = useState(false)
@@ -35,7 +35,7 @@ export default function CompanyAdd() {
   
     setLoad(true);
   
-    adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/company`, {
+    adminFetch(`${ADMIN_API}/company`, {
       method: "POST",
       headers: {
         "Content-type": "application/json",

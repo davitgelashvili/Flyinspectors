@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Loading from '../../Loading/Loading';
-import adminFetch from '../../../api/adminFetch'
+import adminFetch, { ADMIN_API } from '../../../api/adminFetch'
 
 export default function Company() {
   const [load, setLoad] = useState(false)
@@ -12,7 +12,7 @@ export default function Company() {
 
   useEffect(() => {
     setLoad(true)
-    adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/company`, {
+    adminFetch(`${ADMIN_API}/company`, {
       method: "GET",
       headers: {
         "Content-type": "application/json",
@@ -31,7 +31,7 @@ export default function Company() {
     setLoad(true);
 
     try {
-      const res = await adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/company/delete`, {
+      const res = await adminFetch(`${ADMIN_API}/company/delete`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

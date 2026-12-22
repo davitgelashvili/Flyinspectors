@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSelector } from 'react-redux'
 import Loading from '../../Loading/Loading'
-import adminFetch from '../../../api/adminFetch'
+import adminFetch, { ADMIN_API } from '../../../api/adminFetch'
 import styles from './Users.module.scss'
 
 const ROLE_LABEL = {
@@ -23,7 +23,7 @@ export default function UsersList() {
     useEffect(() => {
         setLoad(true)
         setError('')
-        adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/users`)
+        adminFetch(`${ADMIN_API}/users`)
             .then(async (res) => {
                 if (!res.ok) throw new Error(await res.text())
                 setData(await res.json())
@@ -37,7 +37,7 @@ export default function UsersList() {
 
         setLoad(true)
         try {
-            const res = await adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/users/delete`, {
+            const res = await adminFetch(`${ADMIN_API}/users/delete`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id }),

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import CustomInput from '../../UI/CustomInput'
 import Content from '../Content/Content'
 import Loading from '../../Loading/Loading'
-import adminFetch from '../../../api/adminFetch'
+import adminFetch, { ADMIN_API } from '../../../api/adminFetch'
 import revalidateSite from '../../../api/revalidateSite'
 import pagesStyles from '../Pages/Pages.module.scss'
 import styles from '../ListForm/ListForm.module.scss'
@@ -34,7 +34,7 @@ const withIds = (data) =>
     }))
 
 export default function ContactForm() {
-    const url = `${process.env.NEXT_PUBLIC_API_URL}/offices`
+    const url = `${ADMIN_API}/offices`
 
     const [offices, setOffices] = useState([])
     const [language, setLanguage] = useState('ka')

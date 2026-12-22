@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Loading from '../../Loading/Loading'
-import adminFetch from '../../../api/adminFetch'
+import adminFetch, { ADMIN_API } from '../../../api/adminFetch'
 import revalidateSite from '../../../api/revalidateSite'
 import { cloudinaryImage } from '@/utils/cloudinary'
 import styles from './Pages.module.scss'
@@ -17,7 +17,7 @@ export default function PagesList() {
     useEffect(() => {
         setLoad(true)
         setError('')
-        adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/pages?all=true`)
+        adminFetch(`${ADMIN_API}/pages?all=true`)
             .then(async (res) => {
                 if (!res.ok) throw new Error(await res.text())
                 setData(await res.json())
@@ -31,7 +31,7 @@ export default function PagesList() {
 
         setLoad(true)
         try {
-            const res = await adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/pages/delete`, {
+            const res = await adminFetch(`${ADMIN_API}/pages/delete`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ _id }),

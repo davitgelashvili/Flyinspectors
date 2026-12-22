@@ -11,7 +11,7 @@ import { fetchClientsByCompanyId, fetchClientById, fetchClientsByDate, deleteCli
 import { useSelector } from "react-redux";
 import Loading from "../../Loading/Loading";
 import { usePathname } from "next/navigation";
-import adminFetch from '../../../api/adminFetch'
+import adminFetch, { ADMIN_API } from '../../../api/adminFetch'
 
 const List = () => {
     const { userData } = useSelector(state => state.userData)
@@ -57,7 +57,7 @@ const List = () => {
 
     // useEffect(() => {
     //     setLoad(true)
-    //     adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/company`, {
+    //     adminFetch(`${ADMIN_API}/company`, {
     //       method: "GET",
     //       headers: {
     //         "Content-type": "application/json",
@@ -74,7 +74,7 @@ const List = () => {
     //   }, []);
 
     useEffect(() => {
-        adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/company`, {
+        adminFetch(`${ADMIN_API}/company`, {
             method: "GET",
             headers: {
                 "Content-type": "application/json",

@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server'
 import { LOCALES, localeFromHost } from '@/i18n/locales'
+import { CONTENT_API_URL } from '@/api/contentApiUrl'
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL
+// გადამისამართებები კონტენტია — თითო დომენს საკუთარი API-დან
+const API_URL = CONTENT_API_URL
 const REDIRECTS_TTL = 10 * 1000
 
 // ადმინში (გადამისამართებები) შექმნილი 301/302 წესები. middleware-ს ბაზასთან პირდაპირ წვდომა არ აქვს,

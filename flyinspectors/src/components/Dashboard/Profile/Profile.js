@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import CustomInput from '../../UI/CustomInput'
 import Loading from '../../Loading/Loading'
-import adminFetch from '../../../api/adminFetch'
+import adminFetch, { ADMIN_API } from '../../../api/adminFetch'
 import { userAction } from '../../../store/userData'
 import styles from '../Users/Users.module.scss'
 
@@ -42,7 +42,7 @@ export default function Profile() {
                 payload.currentPassword = values.currentPassword
             }
 
-            const res = await adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/me`, {
+            const res = await adminFetch(`${ADMIN_API}/me`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),

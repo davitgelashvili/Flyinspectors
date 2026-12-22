@@ -8,7 +8,7 @@ import CustomEditor from '../../CustomEditor/CustomEditor'
 import UploadWidget from '../../UploadWidget/UploadWidget'
 import Content from '../Content/Content'
 import Loading from '../../Loading/Loading'
-import adminFetch from '../../../api/adminFetch'
+import adminFetch, { ADMIN_API } from '../../../api/adminFetch'
 import revalidateSite from '../../../api/revalidateSite'
 import { postPath } from '@/utils/post'
 import styles from './Posts.module.scss'
@@ -56,7 +56,7 @@ export default function PostsForm() {
         if (!isEdit) return
 
         setLoad(true)
-        adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/posts?all=true`)
+        adminFetch(`${ADMIN_API}/posts?all=true`)
             .then(async (res) => {
                 if (!res.ok) throw new Error(await res.text())
                 const body = await res.json()
@@ -99,7 +99,7 @@ export default function PostsForm() {
                 ...(isEdit && { _id: id }),
             }
 
-            const res = await adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/posts`, {
+            const res = await adminFetch(`${ADMIN_API}/posts`, {
                 method: isEdit ? 'PUT' : 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),

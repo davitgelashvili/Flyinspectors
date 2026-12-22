@@ -1,18 +1,21 @@
+const path = require("path");
+// აბსოლუტური გზა: cPanel/Passenger პროცესს repo-ს root-იდან უშვებს და cwd-ზე მიბმული .env ვერ იპოვება.
+// router-ზე ადრე: API_MODE და CORE_API_URL მოდულის ჩატვირთვისას იკითხება (utils/apiMode.js).
+require("dotenv").config({ path: path.join(__dirname, ".env") });
 const express = require("express");
 const router = require("./router");
 const mongoose = require("mongoose");
 const fs = require("fs");
-const path = require("path");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
-// აბსოლუტური გზა: cPanel/Passenger პროცესს repo-ს root-იდან უშვებს და cwd-ზე მიბმული .env ვერ იპოვება
-require("dotenv").config({ path: path.join(__dirname, ".env") });
+const { CONTENT_ONLY, CORE_API_URL } = require("./utils/apiMode");
 
 const app = express();
 const PORT = process.env.PORT || 8000;
 
 // ✅ Next.js ფრონტენდი (../flyinspectors) — საჭიროა production build: cd flyinspectors && npm run build
 // ლოკალურად (next dev 3000-ზე) build არ არის, ამიტომ ბექი მხოლოდ API-ს ემსახურება.
+// ორივე სერვერზე (.com და .ge) იგივე ფაილი ეშვება; .ge-ზე API_MODE=content (იხ. DEPLOY.md).
 const FRONT_DIR = path.join(__dirname, "../flyinspectors");
 
 // CloudLinux-ზე next/react აპის virtualenv-შია (server/node_modules). .next/server-ის chunk-ები მათ
@@ -120,9 +123,13 @@ app.use(
   router
 );
 
-// ადმინი მხოლოდ flyinspectors.com-ზე: ბილდში API იქ წერია, და სხვა დომენიდან login-ის cookie
-// (sameSite: lax) არ იგზავნება — refresh-ზე გამოაგდებს. მხოლოდ GET/HEAD, რომ POST-ები არ დაირღვეს.
-const ADMIN_REDIRECT_HOSTS = ["flyinspectors.ge", "flyinspectors.co.uk"];
+// .com-სა და .ge-ს საკუთარი ადმინი აქვთ (თითოეული საკუთარ კონტენტს მართავს). .co.uk-ს ცალკე
+// კონტენტი ჯერ არ აქვს — .com-ისას აჩვენებს, ამიტომ მისი ადმინი .com-ზე გადადის.
+// .ge .com-ის სერვერზეც გადადის: თუ .ge-ს მოთხოვნა აქ მოვიდა (DNS-ის გადართვამდე, NS-ის გავრცელებისას ან
+// rollback-ისას), აქაური ადმინი .com-ის ბაზას შეცვლიდა და რედაქტორი ამას ვერ მიხვდებოდა.
+// .ge-ს სერვერზე (API_MODE=content) .ge-ს ადმინი თავის ადგილზე რჩება.
+// მხოლოდ GET/HEAD, რომ POST-ები არ დაირღვეს.
+const ADMIN_REDIRECT_HOSTS = CONTENT_ONLY ? [] : ["flyinspectors.co.uk", "flyinspectors.ge"];
 app.use("/adminpanel", (req, res, next) => {
   const host = (req.hostname || "").replace(/^www\./, "");
   if ((req.method === "GET" || req.method === "HEAD") && ADMIN_REDIRECT_HOSTS.includes(host)) {
@@ -160,6 +167,7 @@ mongoose
   })
   .then(() => {
     console.log("✅ Connected to MongoDB");
+    console.log(CONTENT_ONLY ? `ℹ️ API_MODE=content — ავტორიზაცია: ${CORE_API_URL}` : "ℹ️ სრული API");
   })
   .catch((err) => {
     console.error("❌ MongoDB connection error:", err);

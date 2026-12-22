@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import TextInput from "../../UI/TextInput";
 import Loading from "../../Loading/Loading";
-import adminFetch from '../../../api/adminFetch'
+import adminFetch, { ADMIN_API } from '../../../api/adminFetch'
 
 const RateEdit = () => {
   const [data, setData] = useState([]);
@@ -27,7 +27,7 @@ const RateEdit = () => {
   }, [data]);
 
   useEffect(() => {
-    adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/rate`, {
+    adminFetch(`${ADMIN_API}/rate`, {
       method: "GET",
       headers: {
         "Content-type": "application/json",
@@ -44,7 +44,7 @@ const RateEdit = () => {
   const handleClick = (e) => {
     e.preventDefault();
     setLoad(true);
-    adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/rate/id`, {
+    adminFetch(`${ADMIN_API}/rate/id`, {
       method: "PUT",
       headers: {
         "Content-type": "application/json",

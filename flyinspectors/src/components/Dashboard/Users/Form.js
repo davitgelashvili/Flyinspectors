@@ -5,7 +5,7 @@ import { useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
 import CustomInput from '../../UI/CustomInput'
 import Loading from '../../Loading/Loading'
-import adminFetch from '../../../api/adminFetch'
+import adminFetch, { ADMIN_API } from '../../../api/adminFetch'
 import styles from './Users.module.scss'
 
 const ROLES = [
@@ -30,7 +30,7 @@ export default function UsersForm() {
         if (!isEdit) return
 
         setLoad(true)
-        adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/users`)
+        adminFetch(`${ADMIN_API}/users`)
             .then(async (res) => {
                 if (!res.ok) throw new Error(await res.text())
                 const all = await res.json()
@@ -55,7 +55,7 @@ export default function UsersForm() {
                 ? { id, email: values.email, fullName: values.fullName, role: values.role, ...(values.password ? { password: values.password } : {}) }
                 : values
 
-            const res = await adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/users`, {
+            const res = await adminFetch(`${ADMIN_API}/users`, {
                 method: isEdit ? 'PUT' : 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),

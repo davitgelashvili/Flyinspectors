@@ -1,5 +1,5 @@
-import adminFetch from './adminFetch'
-const API_BASE = process.env.NEXT_PUBLIC_API_URL;
+import adminFetch, { ADMIN_API } from './adminFetch'
+const API_BASE = ADMIN_API;
 
 export const fetchClients = async (queryParams) => {
     const response = await adminFetch(`${API_BASE}/client?${queryParams}`);

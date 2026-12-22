@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import CustomInput from '../../UI/CustomInput'
 import Content from '../Content/Content'
 import Loading from '../../Loading/Loading'
-import adminFetch from '../../../api/adminFetch'
+import adminFetch, { ADMIN_API } from '../../../api/adminFetch'
 import revalidateSite from '../../../api/revalidateSite'
 import pagesStyles from '../Pages/Pages.module.scss'
 import styles from './ListForm.module.scss'
@@ -40,7 +40,7 @@ export default function ListForm({
     titleLabel = 'სექციის სათაური',
     titlePlaceholder = '',
 }) {
-    const url = `${process.env.NEXT_PUBLIC_API_URL}/${endpoint}`
+    const url = `${ADMIN_API}/${endpoint}`
 
     const [sectionTitle, setSectionTitle] = useState({ ka: '', en: '' })
     const [items, setItems] = useState([])

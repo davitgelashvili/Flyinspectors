@@ -7,7 +7,7 @@ import CustomInput from '../../UI/CustomInput'
 import CustomEditor from '../../CustomEditor/CustomEditor'
 import Content from '../Content/Content'
 import Loading from '../../Loading/Loading'
-import adminFetch from '../../../api/adminFetch'
+import adminFetch, { ADMIN_API } from '../../../api/adminFetch'
 import revalidateSite from '../../../api/revalidateSite'
 import styles from './Faq.module.scss'
 
@@ -41,7 +41,7 @@ export default function FaqForm() {
         if (!isEdit) return
 
         let active = true
-        adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/faq`)
+        adminFetch(`${ADMIN_API}/faq`)
             .then(async (res) => {
                 if (!res.ok) throw new Error(await res.text())
                 const found = (await res.json()).find(f => f._id === id)
@@ -68,7 +68,7 @@ export default function FaqForm() {
 
         setLoad(true)
         try {
-            const res = await adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/faq`, {
+            const res = await adminFetch(`${ADMIN_API}/faq`, {
                 method: isEdit ? 'PUT' : 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

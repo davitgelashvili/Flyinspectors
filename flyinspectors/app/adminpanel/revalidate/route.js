@@ -1,12 +1,14 @@
 import { revalidateTag } from 'next/cache'
 import { NextResponse } from 'next/server'
 import { apiTag } from '@/api/tags'
+import { CONTENT_API_URL } from '@/api/contentApiUrl'
 
 // მთავარი გვერდის სექციები, რომელთა კეშიც ადმინს შეუძლია გააუქმოს
 const ALLOWED = new Set(['hero', 'options', 'how', 'why', 'faq', 'meta', 'pages', 'posts', 'offices'])
 
 // ადმინში შენახვის შემდეგ იძახება, რომ საიტზე ცვლილება 60 წამის ლოდინის გარეშე გამოჩნდეს.
-// უფლებას ვამოწმებთ ბექის /me-ით (მომხმარებლის cookie-ს გადავცემთ): მხოლოდ admin/editor.
+// უფლებას ვამოწმებთ ამ დომენის API-ს /me-ით (მომხმარებლის cookie-ს გადავცემთ): მხოლოდ admin/editor.
+// .ge-ზე ეს /me საერთო API-ზე გადადის (server/routes/coreProxy.js).
 export async function POST(request) {
   const { tag } = await request.json().catch(() => ({}))
   if (!ALLOWED.has(tag)) {
@@ -15,7 +17,7 @@ export async function POST(request) {
 
   let me
   try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/me`, {
+    const res = await fetch(`${CONTENT_API_URL}/me`, {
       headers: { cookie: request.headers.get('cookie') || '' },
       cache: 'no-store',
     })

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Loading from "../../Loading/Loading";
-import adminFetch from '../../../api/adminFetch'
+import adminFetch, { ADMIN_API } from '../../../api/adminFetch'
 
 const RateList = () => {
   const [data, setData] = useState([]);
@@ -12,7 +12,7 @@ const RateList = () => {
   useEffect(() => {
     setLoad(true)
 
-    adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/rate`, {
+    adminFetch(`${ADMIN_API}/rate`, {
       method: "GET",
       headers: {
         "Content-type": "application/json",

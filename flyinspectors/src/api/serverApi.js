@@ -1,6 +1,8 @@
 import { apiTag } from './tags';
+import { CONTENT_API_URL } from './contentApiUrl';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL;
+// საიტის კონტენტი ამ დომენის საკუთარი API-დან (.ge — საკუთარი ბაზა, .com — საერთო API)
+const API_BASE = CONTENT_API_URL;
 
 // ბაზის მიუწვდომლობისას გვერდი მაინც უნდა აიგოს, ამიტომ null/[] ბრუნდება throw-ის ნაცვლად.
 // შედეგი 60 წამით იკეშება; ადმინში შენახვისას კეში ტეგით მაშინვე უქმდება

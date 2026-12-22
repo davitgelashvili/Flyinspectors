@@ -6,7 +6,7 @@ import Dashboard from "../../components/Dashboard/Dashboard"
 import Login from "../../components/Dashboard/Login";
 import Loading from "../../components/Loading/Loading";
 import { userAction } from "../../store/userData";
-import adminFetch from "../../api/adminFetch";
+import adminFetch, { ADMIN_API } from "../../api/adminFetch";
 
 const AdminPanel = () => {
     const { logedIn } = useSelector(state => state.userData)
@@ -18,7 +18,7 @@ const AdminPanel = () => {
     useEffect(() => {
         let active = true
 
-        adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/me`)
+        adminFetch(`${ADMIN_API}/me`)
             .then(async (res) => {
                 if (!active) return
                 if (res.ok) dispatch(userAction.setUser(await res.json()))

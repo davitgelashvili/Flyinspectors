@@ -3,10 +3,10 @@
 import { useEffect, useState } from 'react'
 import CustomInput from '../../UI/CustomInput'
 import Loading from '../../Loading/Loading'
-import adminFetch from '../../../api/adminFetch'
+import adminFetch, { ADMIN_API } from '../../../api/adminFetch'
 import styles from '../Users/Users.module.scss'
 
-const API = process.env.NEXT_PUBLIC_API_URL
+const API = ADMIN_API
 
 const SOURCE_LABEL = {
     db: 'ბაზიდან',

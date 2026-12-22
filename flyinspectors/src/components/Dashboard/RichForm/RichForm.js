@@ -5,7 +5,7 @@ import CustomInput from '../../UI/CustomInput'
 import CustomEditor from '../../CustomEditor/CustomEditor'
 import Content from '../Content/Content'
 import Loading from '../../Loading/Loading'
-import adminFetch from '../../../api/adminFetch'
+import adminFetch, { ADMIN_API } from '../../../api/adminFetch'
 import revalidateSite from '../../../api/revalidateSite'
 import styles from '../Pages/Pages.module.scss'
 
@@ -21,7 +21,7 @@ const blank = () => ({ ka: '', en: '' })
  * ყველა ტექსტი ბაზიდან იკითხება; ბაზა თუ ცარიელია, ფორმა ცარიელი იხსნება.
  */
 export default function RichForm({ heading, endpoint, fields }) {
-    const url = `${process.env.NEXT_PUBLIC_API_URL}/${endpoint}`
+    const url = `${ADMIN_API}/${endpoint}`
     const names = fields.map(f => f.name)
 
     const normalize = (data) =>

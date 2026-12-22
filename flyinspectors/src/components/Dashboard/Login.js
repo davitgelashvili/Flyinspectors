@@ -6,7 +6,7 @@ import { useDispatch } from "react-redux"
 import { userAction } from "../../store/userData"
 import style from './Login.module.scss'
 import CustomButton from "../UI/CustomButton"
-import adminFetch from "../../api/adminFetch"
+import adminFetch, { ADMIN_API } from "../../api/adminFetch"
 
 const ICON = 'https://res.cloudinary.com/dluqxr8lw/image/upload/v1731600392/Form%20icons/ijhlmpfbajgs0ypeymoy.svg'
 
@@ -21,7 +21,7 @@ const Login = () => {
         setError("")
         setBusy(true)
         try {
-            const res = await adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/login`, {
+            const res = await adminFetch(`${ADMIN_API}/login`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email: user, password: pass }),

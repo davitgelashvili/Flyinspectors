@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const { CONTENT_ONLY, CORE_API_URL } = require("../utils/apiMode");
 
 const COOKIE_NAME = "fi_session";
 const MAX_AGE_MS = 12 * 60 * 60 * 1000;
@@ -26,7 +27,7 @@ function clearSessionCookie(res) {
     res.clearCookie(COOKIE_NAME, cookieOptions());
 }
 
-function requireAuth(req, res, next) {
+function requireLocalAuth(req, res, next) {
     const token = req.cookies && req.cookies[COOKIE_NAME];
     if (!token) return res.status(401).send("Authentication required");
 
@@ -37,6 +38,54 @@ function requireAuth(req, res, next) {
         return res.status(401).send("Invalid or expired session");
     }
 }
+
+// კონტენტის API (.ge): სესიას საერთო API ამოწმებს (/me) — JWT_SECRET ამ სერვერზე არ ინახება.
+// პასუხი 30 წამით ინახება, რომ ადმინის ყოველ შენახვაზე ზედმეტი მოთხოვნა არ წავიდეს.
+const REMOTE_TTL = 30 * 1000;
+const remoteSessions = new Map();
+
+async function requireRemoteAuth(req, res, next) {
+    const token = req.cookies && req.cookies[COOKIE_NAME];
+    if (!token) return res.status(401).send("Authentication required");
+
+    const now = Date.now();
+    const cached = remoteSessions.get(token);
+    if (cached && cached.until > now) {
+        req.user = cached.user;
+        return next();
+    }
+
+    try {
+        const upstream = await fetch(`${CORE_API_URL}/me`, {
+            headers: { cookie: `${COOKIE_NAME}=${token}` },
+            signal: AbortSignal.timeout(5000),
+        });
+        if (!upstream.ok) {
+            remoteSessions.delete(token);
+            return res.status(401).send("Invalid or expired session");
+        }
+
+        const me = await upstream.json();
+        const user = { sub: String(me._id), role: me.role };
+
+        for (const [key, entry] of remoteSessions) {
+            if (entry.until <= now) remoteSessions.delete(key);
+        }
+        remoteSessions.set(token, { user, until: now + REMOTE_TTL });
+
+        req.user = user;
+        return next();
+    } catch {
+        return res.status(502).send("Auth service unavailable");
+    }
+}
+
+// გამოსვლისას (routes/coreProxy.js) — რომ გამოსული სესია ქეშიდან აღარ გაიაროს
+function forgetRemoteSession(token) {
+    if (token) remoteSessions.delete(token);
+}
+
+const requireAuth = CONTENT_ONLY ? requireRemoteAuth : requireLocalAuth;
 
 // admin ყველგან გადის — ცალკე ჩამოთვლა არ სჭირდება
 function requireRole(...roles) {
@@ -54,4 +103,5 @@ module.exports = {
     clearSessionCookie,
     requireAuth,
     requireRole,
+    forgetRemoteSession,
 };

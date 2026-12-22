@@ -20,7 +20,7 @@ import MetaForm from "./Meta/Meta"
 import Profile from "./Profile/Profile"
 import { useDispatch, useSelector } from "react-redux"
 import { userAction } from "../../store/userData"
-import adminFetch from "../../api/adminFetch"
+import adminFetch, { ADMIN_API } from "../../api/adminFetch"
 import UserList from "./User/List";
 import UserEdit from "./User/Edit";
 import RateList from "./Rate/List";
@@ -95,7 +95,7 @@ const Dashboard = () => {
     // httpOnly cookie-ს JavaScript ვერ შლის — გამოსვლა სერვერზე უნდა მოხდეს
     const logout = async () => {
         try {
-            await adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/logout`, { method: "POST" })
+            await adminFetch(`${ADMIN_API}/logout`, { method: "POST" })
         } finally {
             dispatch(userAction.changeLogedIn(false))
         }

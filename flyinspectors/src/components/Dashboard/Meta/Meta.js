@@ -6,7 +6,7 @@ import CustomInput from '../../UI/CustomInput'
 import UploadWidget from '../../UploadWidget/UploadWidget'
 import Content from '../Content/Content'
 import Loading from '../../Loading/Loading'
-import adminFetch from '../../../api/adminFetch'
+import adminFetch, { ADMIN_API } from '../../../api/adminFetch'
 import revalidateSite from '../../../api/revalidateSite'
 import { META_PAGES, NOINDEX_PATHS } from '@/i18n/metaPages'
 import pagesStyles from '../Pages/Pages.module.scss'
@@ -46,7 +46,7 @@ export default function MetaForm() {
         if (!page) return
 
         let active = true
-        adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/meta`)
+        adminFetch(`${ADMIN_API}/meta`)
             .then(async (res) => {
                 if (!res.ok) throw new Error(await res.text())
                 const found = (await res.json()).find((m) => m.path === page.path)
@@ -69,7 +69,7 @@ export default function MetaForm() {
         setLoad(true)
 
         try {
-            const res = await adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/meta`, {
+            const res = await adminFetch(`${ADMIN_API}/meta`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(imageOnly
@@ -93,7 +93,9 @@ export default function MetaForm() {
     const description = values.description[language]
     const image = values.image[language]
     const imageAlt = values.imageAlt[language]
-    const siteUrl = `flyinspectors.ge/${language}${page.path === '/' ? '' : page.path}`
+    // თითო დომენს თავისი ადმინი და თავისი მეტა აქვს — წინასწარი ხედი მიმდინარე დომენს აჩვენებს
+    const host = typeof window === 'undefined' ? '' : window.location.host.replace(/^www\./, '')
+    const siteUrl = `${host}/${language}${page.path === '/' ? '' : page.path}`
 
     return (
         <div className={pagesStyles.pages}>

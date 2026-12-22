@@ -8,7 +8,7 @@ import CustomEditor from '../../CustomEditor/CustomEditor'
 import UploadWidget from '../../UploadWidget/UploadWidget'
 import Content from '../Content/Content'
 import Loading from '../../Loading/Loading'
-import adminFetch from '../../../api/adminFetch'
+import adminFetch, { ADMIN_API } from '../../../api/adminFetch'
 import revalidateSite from '../../../api/revalidateSite'
 import { HEADER_SLOTS, FOOTER_SLOTS } from '@/utils/pageMenu'
 import styles from './Pages.module.scss'
@@ -42,7 +42,7 @@ export default function PagesForm() {
         if (!isEdit) return
 
         setLoad(true)
-        adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/pages?all=true`)
+        adminFetch(`${ADMIN_API}/pages?all=true`)
             .then(async (res) => {
                 if (!res.ok) throw new Error(await res.text())
                 const found = (await res.json()).find(p => p._id === id)
@@ -81,7 +81,7 @@ export default function PagesForm() {
 
         setLoad(true)
         try {
-            const res = await adminFetch(`${process.env.NEXT_PUBLIC_API_URL}/pages`, {
+            const res = await adminFetch(`${ADMIN_API}/pages`, {
                 method: isEdit ? 'PUT' : 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(isEdit ? { ...values, _id: id } : values),
