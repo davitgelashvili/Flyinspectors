@@ -1,8 +1,6 @@
+import { headers } from 'next/headers';
 import { apiTag } from './tags';
-import { CONTENT_API_URL } from './contentApiUrl';
-
-// საიტის კონტენტი ამ დომენის საკუთარი API-დან (.ge — საკუთარი ბაზა, .com — საერთო API)
-const API_BASE = CONTENT_API_URL;
+import { contentApiUrl } from './contentApiUrl';
 
 // ბაზის მიუწვდომლობისას გვერდი მაინც უნდა აიგოს, ამიტომ null/[] ბრუნდება throw-ის ნაცვლად.
 // შედეგი 60 წამით იკეშება; ადმინში შენახვისას კეში ტეგით მაშინვე უქმდება
@@ -10,8 +8,12 @@ const API_BASE = CONTENT_API_URL;
 // tag — კეშის ტეგი (ნაგულისხმევად path); ერთი რესურსის სხვადასხვა მისამართს (მაგ. /faq და
 // /faq?home=true) საერთო ტეგი აქვს, რომ ადმინის შენახვამ ორივე ერთად გააუქმოს.
 async function getJson(path, fallback, tag = path) {
+    // საიტის კონტენტი ამ დომენის ბაზიდან (.ge — საკუთარი, დანარჩენი — .com-ის).
+    // headers() try-ს გარეთაა: Next-ი მისით იგებს, რომ გვერდი დინამიკურია და სტატიკურად არ აიგება —
+    // სტატიკურ გვერდს ყველა დომენი ერთნაირს მიიღებდა.
+    const apiBase = contentApiUrl(headers());
     try {
-        const res = await fetch(`${API_BASE}${path}`, { next: { revalidate: 60, tags: [apiTag(tag)] } });
+        const res = await fetch(`${apiBase}${path}`, { next: { revalidate: 60, tags: [apiTag(tag)] } });
         if (!res.ok) return fallback;
         return await res.json();
     } catch {

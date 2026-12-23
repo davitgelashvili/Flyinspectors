@@ -1,9 +1,7 @@
 import { NextResponse } from 'next/server'
 import { LOCALES, localeFromHost } from '@/i18n/locales'
-import { CONTENT_API_URL } from '@/api/contentApiUrl'
+import { contentApiUrl } from '@/api/contentApiUrl'
 
-// გადამისამართებები კონტენტია — თითო დომენს საკუთარი API-დან
-const API_URL = CONTENT_API_URL
 const REDIRECTS_TTL = 10 * 1000
 
 // ადმინში (გადამისამართებები) შექმნილი 301/302 წესები. middleware-ს ბაზასთან პირდაპირ წვდომა არ აქვს,
@@ -11,37 +9,45 @@ const REDIRECTS_TTL = 10 * 1000
 // სია ფონზე ახლდება (stale-while-revalidate): გვერდზე გადასვლა API-ს პასუხს არასოდეს ელოდება.
 // მხოლოდ პირველად ჩატვირთვაზე ველოდებით (მოკლე ლიმიტით), რომ პირველი მოთხოვნაც არ გამოგვრჩეს.
 // API-ს მიუწვდომლობისას ბოლო ცნობილი სია რჩება, საიტი კი ჩვეულებრივად მუშაობს.
-let redirectsCache = { at: 0, loaded: false, map: new Map() }
-let refreshing = null
+// გადამისამართებები კონტენტია: თითო დომენს საკუთარი სია აქვს, ამიტომ კეშიც API-ს მისამართზეა მიბმული.
+const redirectCaches = new Map() // API-ს მისამართი → { at, loaded, map, refreshing }
 
-function refreshRedirects(timeout) {
-  if (!refreshing) {
-    refreshing = fetch(`${API_URL}/redirects`, { signal: AbortSignal.timeout(timeout) })
+function refreshRedirects(apiUrl, cache, timeout) {
+  if (!cache.refreshing) {
+    cache.refreshing = fetch(`${apiUrl}/redirects`, { signal: AbortSignal.timeout(timeout) })
       .then(async (res) => {
         if (!res.ok) throw new Error(String(res.status))
         const list = await res.json()
-        redirectsCache = { at: Date.now(), loaded: true, map: new Map(list.map((r) => [r.from, r])) }
+        Object.assign(cache, { at: Date.now(), loaded: true, map: new Map(list.map((r) => [r.from, r])) })
       })
       .catch(() => {
         // შეცდომისას ბოლო სია რჩება; ხელახლა ვცდით TTL-ის ნახევარში
-        redirectsCache = { ...redirectsCache, at: Date.now() - REDIRECTS_TTL / 2, loaded: true }
+        Object.assign(cache, { at: Date.now() - REDIRECTS_TTL / 2, loaded: true })
       })
       .finally(() => {
-        refreshing = null
+        cache.refreshing = null
       })
   }
-  return refreshing
+  return cache.refreshing
 }
 
-async function getRedirects(event) {
-  if (!API_URL || Date.now() - redirectsCache.at < REDIRECTS_TTL) return redirectsCache.map
+async function getRedirects(request, event) {
+  const apiUrl = contentApiUrl(request.headers)
+  if (!apiUrl) return new Map()
 
-  if (!redirectsCache.loaded) {
-    await refreshRedirects(800)
-  } else {
-    event.waitUntil(refreshRedirects(3000))
+  let cache = redirectCaches.get(apiUrl)
+  if (!cache) {
+    cache = { at: 0, loaded: false, map: new Map(), refreshing: null }
+    redirectCaches.set(apiUrl, cache)
   }
-  return redirectsCache.map
+  if (Date.now() - cache.at < REDIRECTS_TTL) return cache.map
+
+  if (!cache.loaded) {
+    await refreshRedirects(apiUrl, cache, 800)
+  } else {
+    event.waitUntil(refreshRedirects(apiUrl, cache, 3000))
+  }
+  return cache.map
 }
 
 // ენის prefix-ის გარეშე: "/ka/old-page" → { locale: "ka", rest: "/old-page" }
@@ -70,7 +76,7 @@ export async function middleware(request, event) {
   // ადმინში მითითებული გადამისამართება (301/302): ძველი მისამართი → ახალი.
   // წესი "/old-page" მუშაობს ენის prefix-ითაც და მის გარეშეც; "/ka/old-page" მხოლოდ ზუსტად ამ ენაზე.
   const { locale, rest } = splitLocale(pathname)
-  const redirects = await getRedirects(event)
+  const redirects = await getRedirects(request, event)
   if (redirects.size) {
     const rule = redirects.get(pathname) || (locale && redirects.get(rest))
     if (rule) {

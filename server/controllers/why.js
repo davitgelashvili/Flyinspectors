@@ -1,4 +1,5 @@
-const Why = require("../jsonModels/whyModal");
+const { siteModel } = require("../utils/siteDb");
+const Why = siteModel(require("../jsonModels/whyModal"));
 const { createRichSingleton } = require("./richSingleton");
 
 const { get, update } = createRichSingleton(Why, "why section", {

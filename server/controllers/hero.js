@@ -1,4 +1,5 @@
-const Hero = require("../jsonModels/heroModal");
+const { siteModel } = require("../utils/siteDb");
+const Hero = siteModel(require("../jsonModels/heroModal"));
 const { createRichSingleton } = require("./richSingleton");
 
 const { get, update } = createRichSingleton(Hero, "hero", {

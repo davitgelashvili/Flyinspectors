@@ -8,23 +8,32 @@ function signSession(payload) {
     return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "12h" });
 }
 
-function cookieOptions() {
+// API ქვედომენზე გადასვლისას: COOKIE_DOMAIN=.flyinspectors.com. სერვერი სხვა დომენებსაც ემსახურება
+// (.ge, .co.uk), რომელთა cookie-ს ბრაუზერი ამ დომენით არ შეინახავდა — მათზე domain არ ეწერება.
+function cookieDomain(req) {
+    const domain = process.env.COOKIE_DOMAIN;
+    if (!domain) return undefined;
+    const base = domain.replace(/^\./, "").toLowerCase();
+    const host = String((req && req.hostname) || "").toLowerCase();
+    return host === base || host.endsWith(`.${base}`) ? domain : undefined;
+}
+
+function cookieOptions(req) {
     return {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
-        // API ქვედომენზე გადასვლისას: COOKIE_DOMAIN=.flyinspectors.com
-        domain: process.env.COOKIE_DOMAIN || undefined,
+        domain: cookieDomain(req),
         path: "/",
     };
 }
 
 function setSessionCookie(res, token) {
-    res.cookie(COOKIE_NAME, token, { ...cookieOptions(), maxAge: MAX_AGE_MS });
+    res.cookie(COOKIE_NAME, token, { ...cookieOptions(res.req), maxAge: MAX_AGE_MS });
 }
 
 function clearSessionCookie(res) {
-    res.clearCookie(COOKIE_NAME, cookieOptions());
+    res.clearCookie(COOKIE_NAME, cookieOptions(res.req));
 }
 
 function requireLocalAuth(req, res, next) {

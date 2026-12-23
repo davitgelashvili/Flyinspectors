@@ -1,4 +1,5 @@
-const Page = require("../jsonModels/pageModal");
+const { siteModel } = require("../utils/siteDb");
+const Page = siteModel(require("../jsonModels/pageModal"));
 const { sendError } = require("../utils/body");
 const { sanitizeRichField } = require("../utils/sanitizeHtml");
 
@@ -8,7 +9,7 @@ const getPages = async (req, res) => {
         const all = req.query.all === "true";
         const filter = all ? {} : { published: true };
 
-        return res.status(200).send(await Page.find(filter).sort({ createdAt: -1 }));
+        return res.status(200).send(await Page(req).find(filter).sort({ createdAt: -1 }));
     } catch (error) {
         return sendError(res, error, "Something went wrong while getting pages!");
     }
@@ -18,7 +19,7 @@ const getPageBySlug = async (req, res) => {
     try {
         const { slug } = req.params;
 
-        const page = await Page.findOne({ slug: String(slug).toLowerCase().trim() });
+        const page = await Page(req).findOne({ slug: String(slug).toLowerCase().trim() });
         if (!page) return res.status(404).send("Page not found.");
 
         return res.status(200).send(page);
@@ -29,7 +30,7 @@ const getPageBySlug = async (req, res) => {
 
 const createPage = async (req, res) => {
     try {
-        const created = await Page.create(sanitizeRichField(req.body));
+        const created = await Page(req).create(sanitizeRichField(req.body));
         return res.status(201).send(created);
     } catch (error) {
         if (error && error.code === 11000) {
@@ -45,7 +46,7 @@ const updatePage = async (req, res) => {
         const { _id, ...updates } = sanitizeRichField(req.body);
         if (!_id) return res.status(400).send("_id is required.");
 
-        const updated = await Page.findByIdAndUpdate(_id, updates, {
+        const updated = await Page(req).findByIdAndUpdate(_id, updates, {
             new: true,
             runValidators: true,
         });
@@ -66,7 +67,7 @@ const deletePage = async (req, res) => {
         const { _id } = req.body;
         if (!_id) return res.status(400).send("_id is required.");
 
-        const deleted = await Page.findByIdAndDelete(_id);
+        const deleted = await Page(req).findByIdAndDelete(_id);
         if (!deleted) return res.status(404).send("Page not found.");
 
         return res.status(200).send({ message: "Page deleted", _id });

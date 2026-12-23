@@ -11,8 +11,8 @@ const { getMeta, updateMeta } = require("../controllers/meta");
 const { getOffices, updateOffices } = require("../controllers/offices");
 const { requireAuth, requireRole } = require("../middleware/auth");
 
-// საიტის კონტენტი (SEO): თითო დომენს საკუთარი API და საკუთარი ბაზა აქვს — .com-ზე ეს
-// როუტები სრულ API-შია, .ge-ზე კი API_MODE=content-ით მხოლოდ ისინი მუშაობს.
+// საიტის კონტენტი (SEO): თითო დომენს საკუთარი ბაზა აქვს, რომელსაც მოთხოვნის დომენი ირჩევს (utils/siteDb.js).
+// სრულ API-ში ეს როუტები დანარჩენთან ერთადაა; ცალკე სერვერზე (API_MODE=content) მხოლოდ ისინი მუშაობს.
 const router = require("express").Router();
 
 /* ── საჯარო: საიტის კონტენტი (მხოლოდ კითხვა) ───────────── */

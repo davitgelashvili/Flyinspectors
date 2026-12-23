@@ -1,4 +1,5 @@
-const How = require("../jsonModels/howModal");
+const { siteModel } = require("../utils/siteDb");
+const How = siteModel(require("../jsonModels/howModal"));
 const { createSectionList } = require("./sectionList");
 
 const { get, update } = createSectionList(How, "how-it-works section");

@@ -23,13 +23,15 @@ const { requireAuth, requireRole } = require("./middleware/auth");
 const { requireRecaptcha } = require("./middleware/recaptcha");
 const { getRecaptchaConfig } = require("./controllers/recaptcha");
 const { CONTENT_ONLY } = require("./utils/apiMode");
+const { contentDbStatus } = require("./utils/siteDb");
 const contentRoutes = require("./routes/content");
 const coreProxy = require("./routes/coreProxy");
 
 const router = require("express").Router();
 
+// მეორე ხაზი — ამ დომენის კონტენტის ბაზა: "own (connected)" — საკუთარი, "default" — MONGODB_URL (utils/siteDb.js)
 router.get("/", (req, res) => {
-  res.send("Welcome to Directions API");
+  res.type("text/plain").send(`Welcome to Directions API\ncontent DB: ${contentDbStatus(req)}`);
 });
 
 if (CONTENT_ONLY) {

@@ -1,4 +1,5 @@
-const Options = require("../jsonModels/optionsModal");
+const { siteModel } = require("../utils/siteDb");
+const Options = siteModel(require("../jsonModels/optionsModal"));
 const { createSectionList } = require("./sectionList");
 
 const { get, update } = createSectionList(Options, "options");

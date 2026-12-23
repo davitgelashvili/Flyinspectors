@@ -1,9 +1,10 @@
-const rateSectionModel = require("../jsonModels/rateSectionModel");
+const { siteModel } = require("../utils/siteDb");
+const rateSectionModel = siteModel(require("../jsonModels/rateSectionModel"));
 const { sendError } = require("../utils/body");
 
 const getRateSection = async (req, res) => {
     try {
-        return res.status(200).send(await rateSectionModel.find());
+        return res.status(200).send(await rateSectionModel(req).find());
     } catch (error) {
         return sendError(res, error, "Something went wrong while getting rates!");
     }
@@ -11,7 +12,7 @@ const getRateSection = async (req, res) => {
 
 const createRateSection = async (req, res) => {
     try {
-        const created = await rateSectionModel.create(req.body);
+        const created = await rateSectionModel(req).create(req.body);
         return res.status(200).send(created);
     } catch (error) {
         return sendError(res, error, "Something went wrong while creating the rate!");
@@ -23,7 +24,7 @@ const editRateSection = async (req, res) => {
         const { id, ...updates } = req.body;
         if (!id) return res.status(400).send("id is required.");
 
-        const updated = await rateSectionModel.findOneAndUpdate({ id }, updates, {
+        const updated = await rateSectionModel(req).findOneAndUpdate({ id }, updates, {
             new: true,
             runValidators: true,
         });

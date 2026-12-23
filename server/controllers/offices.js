@@ -1,4 +1,5 @@
-const Offices = require("../jsonModels/officesModal");
+const { siteModel } = require("../utils/siteDb");
+const Offices = siteModel(require("../jsonModels/officesModal"));
 const { sendError } = require("../utils/body");
 const { invalid, cleanLocalized } = require("../utils/localized");
 
@@ -15,7 +16,7 @@ const EMPTY = { offices: [] };
 // საჯარო. ცარიელზე საიტი სექციას არ ხატავს.
 const getOffices = async (req, res) => {
     try {
-        const doc = await Offices.findOne({ key: "main" });
+        const doc = await Offices(req).findOne({ key: "main" });
         return res.status(200).send(doc || EMPTY);
     } catch (error) {
         return sendError(res, error, "Something went wrong while getting the offices!");
@@ -56,7 +57,7 @@ const updateOffices = async (req, res) => {
             };
         });
 
-        const doc = await Offices.findOneAndUpdate(
+        const doc = await Offices(req).findOneAndUpdate(
             { key: "main" },
             { $set: { offices: clean } },
             { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }

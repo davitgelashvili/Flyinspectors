@@ -9,12 +9,12 @@ const EMPTY = { sectionTitle: { en: "", ka: "" }, items: [] };
 
 // მთავარი გვერდის სექციებისთვის, რომლებიც "სათაური + ბარათების სიაა":
 // { sectionTitle: {en, ka}, items: [{ title: {en, ka}, desc: {en, ka} }] }
-// Model-ს უნდა ჰქონდეს `key: "main"` და ეს ორი ველი (იხ. optionsModal.js).
+// Model — siteModel(...) (utils/siteDb.js); მოდელს უნდა ჰქონდეს `key: "main"` და ეს ორი ველი (იხ. optionsModal.js).
 function createSectionList(Model, label) {
     // საჯარო. ცარიელ სიაზე საიტი თავის ნაგულისხმევ ტექსტს იყენებს.
     const get = async (req, res) => {
         try {
-            const doc = await Model.findOne({ key: "main" });
+            const doc = await Model(req).findOne({ key: "main" });
             return res.status(200).send(doc || EMPTY);
         } catch (error) {
             return sendError(res, error, `Something went wrong while getting the ${label}!`);
@@ -48,7 +48,7 @@ function createSectionList(Model, label) {
 
             if (!Object.keys(set).length) return res.status(400).send("Nothing to update.");
 
-            const doc = await Model.findOneAndUpdate(
+            const doc = await Model(req).findOneAndUpdate(
                 { key: "main" },
                 { $set: set },
                 { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }

@@ -1,4 +1,5 @@
-const Redirect = require("../jsonModels/redirectModal");
+const { siteModel } = require("../utils/siteDb");
+const Redirect = siteModel(require("../jsonModels/redirectModal"));
 const { sendError } = require("../utils/body");
 const { invalid } = require("../utils/localized");
 
@@ -37,9 +38,9 @@ const cleanType = (value) => {
 const sameTarget = (a, b) => a.replace(/\/$/, "").toLowerCase() === b.replace(/\/$/, "").toLowerCase();
 
 // საკუთარ თავზე ან ორ მისამართს შორის წრეზე გადამისამართება საიტს შეაჩერებდა
-async function assertNoLoop(from, to, ignoreId) {
+async function assertNoLoop(req, from, to, ignoreId) {
     if (sameTarget(from, to)) throw invalid('"from" and "to" must be different');
-    const back = await Redirect.findOne({ from: to.toLowerCase().replace(/\/$/, ""), active: true });
+    const back = await Redirect(req).findOne({ from: to.toLowerCase().replace(/\/$/, ""), active: true });
     if (back && String(back._id) !== String(ignoreId) && sameTarget(back.to, from)) {
         throw invalid(`This would create a loop with the existing redirect ${back.from} → ${back.to}`);
     }
@@ -48,7 +49,7 @@ async function assertNoLoop(from, to, ignoreId) {
 // საჯარო: საიტის middleware-ს სჭირდება. მხოლოდ ჩართული გადამისამართებები, მინიმალური ველებით.
 const getActiveRedirects = async (req, res) => {
     try {
-        const list = await Redirect.find({ active: true }).select("from to type -_id").lean();
+        const list = await Redirect(req).find({ active: true }).select("from to type -_id").lean();
         return res.status(200).send(list);
     } catch (error) {
         return sendError(res, error, "Something went wrong while getting redirects!");
@@ -58,7 +59,7 @@ const getActiveRedirects = async (req, res) => {
 // ადმინი: ყველა, გამორთულებთან ერთად
 const getAllRedirects = async (req, res) => {
     try {
-        return res.status(200).send(await Redirect.find().sort({ createdAt: -1 }));
+        return res.status(200).send(await Redirect(req).find().sort({ createdAt: -1 }));
     } catch (error) {
         return sendError(res, error, "Something went wrong while getting redirects!");
     }
@@ -69,9 +70,9 @@ const createRedirect = async (req, res) => {
         const from = normalizeFrom(req.body?.from);
         const to = cleanTo(req.body?.to);
         const type = cleanType(req.body?.type);
-        await assertNoLoop(from, to);
+        await assertNoLoop(req, from, to);
 
-        const created = await Redirect.create({ from, to, type, active: req.body?.active !== false });
+        const created = await Redirect(req).create({ from, to, type, active: req.body?.active !== false });
         return res.status(201).send(created);
     } catch (error) {
         if (error && error.code === 11000) return res.status(409).send("A redirect from this URL already exists.");
@@ -87,9 +88,9 @@ const updateRedirect = async (req, res) => {
         const from = normalizeFrom(req.body.from);
         const to = cleanTo(req.body.to);
         const type = cleanType(req.body.type);
-        await assertNoLoop(from, to, _id);
+        await assertNoLoop(req, from, to, _id);
 
-        const updated = await Redirect.findByIdAndUpdate(
+        const updated = await Redirect(req).findByIdAndUpdate(
             _id,
             { from, to, type, active: req.body.active !== false },
             { new: true, runValidators: true }
@@ -108,7 +109,7 @@ const deleteRedirect = async (req, res) => {
         const { _id } = req.body || {};
         if (!_id) return res.status(400).send("_id is required.");
 
-        const deleted = await Redirect.findByIdAndDelete(_id);
+        const deleted = await Redirect(req).findByIdAndDelete(_id);
         if (!deleted) return res.status(404).send("Redirect not found.");
 
         return res.status(200).send({ message: "Redirect deleted", _id });

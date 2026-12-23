@@ -7,9 +7,9 @@
  * კომპანიები და მეილის პარამეტრები .com-ის ბაზაში რჩება.
  * სამიზნე ბაზაში უკვე შევსებული კოლექცია არ იცვლება, ამიტომ განმეორებითი გაშვება უსაფრთხოა.
  *
- * გაშვება .ge-ს სერვერზე, server/-დან. სამიზნე = server/.env-ის MONGODB_URL (.ge-ს ბაზა):
- *   SOURCE_MONGODB_URL="<.com-ის ბაზა>" node scripts/copyContent.js           # მხოლოდ აჩვენებს
- *   SOURCE_MONGODB_URL="<.com-ის ბაზა>" node scripts/copyContent.js --apply
+ * გაშვება server/-დან (იხ. DEPLOY.md, ნაწილი 2). სამიზნე — MONGODB_URL (.ge-ს ბაზა), წყარო — SOURCE_MONGODB_URL:
+ *   MONGODB_URL="<.ge-ს ბაზა>" SOURCE_MONGODB_URL="<.com-ის ბაზა>" node scripts/copyContent.js           # მხოლოდ აჩვენებს
+ *   MONGODB_URL="<.ge-ს ბაზა>" SOURCE_MONGODB_URL="<.com-ის ბაზა>" node scripts/copyContent.js --apply
  */
 const path = require("path");
 const mongoose = require("mongoose");

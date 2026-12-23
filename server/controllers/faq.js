@@ -1,4 +1,5 @@
-const Faq = require("../jsonModels/faqModal");
+const { siteModel } = require("../utils/siteDb");
+const Faq = siteModel(require("../jsonModels/faqModal"));
 const { sendError } = require("../utils/body");
 const { sanitizeHtml } = require("../utils/sanitizeHtml");
 const { invalid, cleanLocalized } = require("../utils/localized");
@@ -11,7 +12,7 @@ const SORT = { order: 1, createdAt: 1 };
 const getFaqs = async (req, res) => {
     try {
         const filter = req.query.home === "true" ? { showOnHome: true } : {};
-        return res.status(200).send(await Faq.find(filter).sort(SORT));
+        return res.status(200).send(await Faq(req).find(filter).sort(SORT));
     } catch (error) {
         return sendError(res, error, "Something went wrong while getting the FAQ!");
     }
@@ -62,7 +63,7 @@ const createFaq = async (req, res) => {
             else doc[field] = value;
         }
 
-        return res.status(201).send(await Faq.create(doc));
+        return res.status(201).send(await Faq(req).create(doc));
     } catch (error) {
         return sendError(res, error, "Something went wrong while creating the FAQ!");
     }
@@ -76,7 +77,7 @@ const updateFaq = async (req, res) => {
         const set = pickUpdates(req.body, { requireTitle: false });
         if (!Object.keys(set).length) return res.status(400).send("Nothing to update.");
 
-        const updated = await Faq.findByIdAndUpdate(_id, { $set: set }, { new: true, runValidators: true });
+        const updated = await Faq(req).findByIdAndUpdate(_id, { $set: set }, { new: true, runValidators: true });
         if (!updated) return res.status(404).send("FAQ not found.");
 
         return res.status(200).send(updated);
@@ -90,7 +91,7 @@ const deleteFaq = async (req, res) => {
         const { _id } = req.body || {};
         if (!_id) return res.status(400).send("_id is required.");
 
-        const deleted = await Faq.findByIdAndDelete(_id);
+        const deleted = await Faq(req).findByIdAndDelete(_id);
         if (!deleted) return res.status(404).send("FAQ not found.");
 
         return res.status(200).send({ message: "FAQ deleted", _id });

@@ -1,4 +1,5 @@
-const Meta = require("../jsonModels/metaModal");
+const { siteModel } = require("../utils/siteDb");
+const Meta = siteModel(require("../jsonModels/metaModal"));
 const { sendError } = require("../utils/body");
 const { invalid, cleanLocalized } = require("../utils/localized");
 
@@ -14,7 +15,7 @@ const URL_RE = /^https?:\/\/\S+$/i;
 // საჯარო: საიტს ყველა გვერდის მეტა სჭირდება; ერთი მოთხოვნით ვაბრუნებთ ყველას.
 const getMeta = async (req, res) => {
     try {
-        return res.status(200).send(await Meta.find().sort({ path: 1 }));
+        return res.status(200).send(await Meta(req).find().sort({ path: 1 }));
     } catch (error) {
         return sendError(res, error, "Something went wrong while getting the meta tags!");
     }
@@ -53,7 +54,7 @@ const updateMeta = async (req, res) => {
 
         if (!Object.keys(set).length) return res.status(400).send("Nothing to update.");
 
-        const doc = await Meta.findOneAndUpdate(
+        const doc = await Meta(req).findOneAndUpdate(
             { path: body.path },
             { $set: set },
             { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }

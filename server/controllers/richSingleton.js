@@ -5,7 +5,7 @@ const { cleanLocalized } = require("../utils/localized");
 // ერთდოკუმენტიანი სექციებისთვის, რომლებსაც ორენოვანი ველები აქვთ:
 //   fields = { title: { limit: 200 }, text: { limit: 20000, rich: true } }
 // rich: true — რედაქტორის HTML; შენახვისას იწმინდება (utils/sanitizeHtml.js).
-// დანარჩენი — უბრალო ტექსტი. Model-ს უნდა ჰქონდეს `key: "main"` და ეს ველები.
+// დანარჩენი — უბრალო ტექსტი. Model — siteModel(...) (utils/siteDb.js); მოდელს უნდა ჰქონდეს `key: "main"` და ეს ველები.
 function createRichSingleton(Model, label, fields) {
     const names = Object.keys(fields);
     const EMPTY = Object.fromEntries(names.map((name) => [name, { en: "", ka: "" }]));
@@ -13,7 +13,7 @@ function createRichSingleton(Model, label, fields) {
     // საჯარო. ცარიელ ველზე საიტი თავის ნაგულისხმევ ტექსტს იყენებს.
     const get = async (req, res) => {
         try {
-            const doc = await Model.findOne({ key: "main" });
+            const doc = await Model(req).findOne({ key: "main" });
             return res.status(200).send(doc || EMPTY);
         } catch (error) {
             return sendError(res, error, `Something went wrong while getting the ${label}!`);
@@ -38,7 +38,7 @@ function createRichSingleton(Model, label, fields) {
 
             if (!Object.keys(set).length) return res.status(400).send("Nothing to update.");
 
-            const doc = await Model.findOneAndUpdate(
+            const doc = await Model(req).findOneAndUpdate(
                 { key: "main" },
                 { $set: set },
                 { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
